@@ -36,7 +36,7 @@
 | [`ios/`](ios) | SwiftUI app (`MP3Player.xcodeproj`) and [`SonusCore`](ios/SonusCore), platform-independent logic tested on Linux |
 | [`spec/`](spec) | Manifest JSON Schema, OpenAPI file and example manifests: the single source of truth |
 | [`docs/`](docs) | Docusaurus site, regenerated from `spec/` and deployed on every merge |
-| [`firebase/`](firebase) | Firestore rules and Cloud Functions for the official app |
+| [`firebase/`](firebase) | Firestore rules and Cloud Functions. The app no longer uses them |
 
 ## Getting started
 
@@ -47,12 +47,8 @@ npm run docs:start                         # docs site at http://localhost:3000/
 swift test --package-path ios/SonusCore    # unit tests (macOS or Linux)
 ```
 
-**Building the app:** open `ios/MP3Player.xcodeproj` in Xcode (iOS 17+).
-
-1. Copy `ios/MP3Player/GoogleService-Info.example.plist` to `GoogleService-Info.plist` and fill it
-   in from your own Firebase project.
-2. Google Sign-In uses a placeholder ID from `ios/MP3Player/Config.xcconfig`. To use a real one,
-   copy `Secrets.example.xcconfig` to `Secrets.xcconfig` (gitignored).
+**Building the app:** open `ios/MP3Player.xcodeproj` in Xcode (iOS 17+). There is nothing else to
+set up: the app has no accounts and needs no keys.
 
 ## Contributing
 

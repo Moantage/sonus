@@ -6,8 +6,7 @@ import SonusCore
 ///
 /// The list lives in Application Support (`sources.json`) and holds no secrets. A source's token
 /// lives only in the Keychain, under the source's ``MusicSource/credentialKey``, and is sent
-/// only to the hosts its ``RequestAuthorization`` allows. It never goes to Firestore,
-/// UserDefaults or logs.
+/// only to the hosts its ``RequestAuthorization`` allows. It never goes to UserDefaults or logs.
 @MainActor
 final class SourceStore: ObservableObject {
     static let shared = SourceStore()

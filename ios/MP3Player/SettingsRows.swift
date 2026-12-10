@@ -69,23 +69,3 @@ struct SettingsRow: View {
         .buttonStyle(PressableButtonStyle(scale: 0.98))
     }
 }
-
-struct SettingsValueRow: View {
-    let title: String
-    let value: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title)
-                .font(.body)
-                .foregroundStyle(Theme.textSubtle)
-            Spacer(minLength: 8)
-            Text(value)
-                .font(.body)
-                .foregroundStyle(Theme.textPrimary)
-                .multilineTextAlignment(.trailing)
-        }
-        .frame(minHeight: 44)
-        .accessibilityElement(children: .combine)
-    }
-}

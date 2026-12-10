@@ -254,9 +254,3 @@ enum LibraryActions {
         song.remoteURL != nil && song.isDownloadedLocally
     }
 }
-
-extension User {
-    var initials: String {
-        "\(firstName.prefix(1))\(lastName.prefix(1))".uppercased()
-    }
-}

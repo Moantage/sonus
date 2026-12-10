@@ -153,37 +153,6 @@ final class LibraryStore: ObservableObject {
         persistLibrary()
     }
 
-    // MARK: - Cloud sync helpers
-
-    /// The current library as a snapshot, for uploading to the cloud. Source credentials never
-    /// appear in it: they live only in the Keychain, and any `user:password@` in a URL is removed.
-    func currentSnapshot() -> LibrarySnapshot {
-        LibrarySnapshot(songs: songs.map(\.withoutURLCredentials), playlists: playlists)
-    }
-
-    /// Merges a cloud snapshot into the local library (adds entries not already
-    /// present, by id). Songs whose audio isn't on this device appear as
-    /// cloud-only until downloaded.
-    func mergeRemoteSnapshot(_ snapshot: LibrarySnapshot) {
-        var existingSongs = Set(songs.map(\.id))
-        var changed = false
-
-        for remote in snapshot.songs where existingSongs.contains(remote.id) == false {
-            songs.append(remote)
-            existingSongs.insert(remote.id)
-            changed = true
-        }
-
-        var existingPlaylists = Set(playlists.map(\.id))
-        for remotePlaylist in snapshot.playlists where existingPlaylists.contains(remotePlaylist.id) == false {
-            playlists.append(remotePlaylist)
-            existingPlaylists.insert(remotePlaylist.id)
-            changed = true
-        }
-
-        if changed { persistLibrary() }
-    }
-
     /// Points a song at a newly downloaded local file.
     func setLocalFileName(_ fileName: String, for songID: Song.ID) {
         guard let index = songs.firstIndex(where: { $0.id == songID }) else { return }

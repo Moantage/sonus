@@ -67,7 +67,7 @@ struct SongRow: View {
     /// always on the device.
     @ViewBuilder
     private var downloadBadge: some View {
-        if song.remoteURL != nil || song.remoteStoragePath != nil {
+        if song.remoteURL != nil {
             switch downloadState {
             case .downloading:
                 ProgressView()

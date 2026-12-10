@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 /// Small string secrets in the iOS Keychain. Source credentials (tokens, passwords) live here
-/// and nowhere else: not in Firestore, UserDefaults, files or logs.
+/// and nowhere else: not in UserDefaults, files or logs.
 final class KeychainManager {
     static let shared = KeychainManager()
 

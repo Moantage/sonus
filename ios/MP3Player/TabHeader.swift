@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// The top of every tab: the avatar (opens Profile & settings), the page title, and optional
+/// The top of every tab: the settings button, the page title, and optional
 /// trailing buttons.
 struct TabHeader<Trailing: View>: View {
     let title: String
     @ViewBuilder var trailing: () -> Trailing
 
     @EnvironmentObject private var shell: ShellState
-    @EnvironmentObject private var authManager: AuthenticationManager
 
     init(title: String, @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }) {
         self.title = title
@@ -19,10 +18,14 @@ struct TabHeader<Trailing: View>: View {
             Button {
                 shell.push(.profile)
             } label: {
-                AvatarView(initials: authManager.currentUser?.initials ?? "", size: 34)
+                Image(systemName: "gearshape")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                    .frame(width: 34, height: 34)
+                    .contentShape(Rectangle())  // the gear's centre is a hole; keep the whole square tappable
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Profile and settings")
+            .accessibilityLabel("Settings")
 
             Text(title)
                 .font(.emberPageTitle)
