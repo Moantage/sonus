@@ -27,6 +27,7 @@ const sidebars: SidebarsConfig = {
     'privacy',
     'terms',
     'contributing',
+    'code-guide',
   ],
 };
 

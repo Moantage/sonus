@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @EnvironmentObject private var libraryStore: LibraryStore
     @EnvironmentObject private var player: AudioPlayerManager
+    @Environment(\.scenePhase) private var scenePhase
 
     @StateObject private var shell = ShellState()
     @Namespace private var playerNamespace
@@ -62,6 +63,7 @@ struct ContentView: View {
             Text(player.lastPlaybackError ?? "This track could not be played.")
         }
         .task {
+            PlaybackSessionStore.restore(player: player, shell: shell, songs: libraryStore.songs)
             player.syncLibrary(with: libraryStore.songs)
         }
         #if DEBUG
@@ -72,6 +74,12 @@ struct ContentView: View {
         }
         .onChange(of: hasSong) { hasSong in
             if !hasSong { shell.isPlayerExpanded = false }
+        }
+        .onChange(of: player.currentSong?.id) { _ in saveSession() }
+        .onChange(of: player.isPlaying) { _ in saveSession() }
+        .onChange(of: Int(player.currentTime) / 5) { _ in saveSession() }
+        .onChange(of: scenePhase) { phase in
+            if phase == .background { saveSession() }
         }
         .task(id: player.currentSong?.id) {
             await shell.updateArtworkTint(song: player.currentSong, image: player.artworkImage)
@@ -84,6 +92,10 @@ struct ContentView: View {
         }
         .haptic(.light, trigger: shell.playRequestCount)
         .haptic(.soft(1), trigger: shell.isPlayerExpanded)
+    }
+
+    private func saveSession() {
+        PlaybackSessionStore.save(PlaybackSessionStore.capture(player: player, context: shell.playContext))
     }
 
     // MARK: Tabs

@@ -14,6 +14,9 @@ Everything lives in [Moantage/sonus](https://github.com/Moantage/sonus):
 | `docs/` | This Docusaurus site |
 | `firebase/` | Firestore rules and Cloud Functions for the official app |
 
+New to the code? Read the [Code guide](code-guide.md) first. It maps every file and says when to
+add code and when to reuse it.
+
 ## How a change lands
 
 1. Open a pull request against `main`.
