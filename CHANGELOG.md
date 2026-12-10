@@ -2,6 +2,14 @@
 
 Every change merged into `main`, newest first. Each entry has a date, a title and a description.
 
+## 2026-12-10 — The gold Sonus icon everywhere
+
+- Songs without cover art now show the gold Sonus icon on the lock screen and in the Now Playing
+  card in Notification Centre and Control Centre. They showed the old blue waveform image.
+- The docs site's navbar logo and favicon are now the app icon, not the amber bars mark, so the
+  privacy and terms pages opened from the app match the app. The README uses it too.
+- No code changes: one image replaced, two SVGs swapped for PNGs.
+
 ## 2026-12-10 — Two tabs and a cleaner look; build 7
 
 - The bottom bar is now **Home** and **Your Library**. Search opens from a magnifying-glass button

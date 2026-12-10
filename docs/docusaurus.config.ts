@@ -16,7 +16,7 @@ const repoUrl = 'https://github.com/Moantage/sonus';
 const config: Config = {
   title: 'Sonus',
   tagline: 'Stream or download music from your own servers, in a player that already feels familiar.',
-  favicon: 'img/favicon.svg',
+  favicon: 'img/favicon.png',
 
   future: {
     v4: true,
@@ -91,8 +91,8 @@ const config: Config = {
     navbar: {
       title: 'Sonus',
       logo: {
-        alt: 'Sonus waveform mark',
-        src: 'img/logo.svg',
+        alt: 'Sonus app icon',
+        src: 'img/logo.png',
       },
       items: [
         {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
