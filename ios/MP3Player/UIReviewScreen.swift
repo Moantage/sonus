@@ -33,7 +33,7 @@ enum UIReviewScreen: String {
         case .home:
             break
         case .search:
-            shell.selectedTab = .search
+            shell.push(.search)
         case .library:
             shell.selectedTab = .library
         case .collection:

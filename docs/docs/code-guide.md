@@ -31,7 +31,7 @@ Line counts below were taken on 10 December 2026, after accounts and Firebase we
 
 Sonus plays music from places the user already owns. There are five big parts.
 
-1. **Screens.** Home, Search, Your Library, the mini player, the full Now Playing screen and
+1. **Screens.** Home, Your Library, Search, the mini player, the full Now Playing screen and
    Settings. They only show things and forward taps.
 2. **The library.** `LibraryStore` holds every song and playlist, and saves them to disk. It is the
    list that every screen reads.
@@ -174,24 +174,24 @@ Lines are from `wc -l`. "Key pieces" are the few things worth knowing, not every
 | File | Lines | What it is for | Key pieces and why |
 |---|---:|---|---|
 | `MP3PlayerApp.swift` | 55 | The entry point. Creates the stores and shows `ContentView`. | `MP3PlayerApp` builds `LibraryStore`, `AudioPlayerManager` and `DownloadManager`. `AppDelegate` sets the legacy look and receives the background-download callback. |
-| `ContentView.swift` | 290 | The app shell: three tabs, mini player and full player. | `EmberTabBar`, `ToastView`. Keeps the player in sync with the library, restores the last session at launch and saves it as you listen. |
-| `ShellState.swift` | 256 | What the screens remember. | Selected tab, navigation paths, whether the player is expanded. `play`, `playCollection`, `shufflePlay` are the tap entry points. `PlayContext` says which list the song came from; `restoreContext` puts it back at launch. |
-| `TabHeader.swift` | 115 | The top bar of every tab. | Settings button, title, buttons. `LibrarySearch` filters songs by text. |
+| `ContentView.swift` | 286 | The app shell: two tabs, mini player and full player. | `EmberTabBar`, `ToastView`. Keeps the player in sync with the library, restores the last session at launch and saves it as you listen. |
+| `ShellState.swift` | 249 | What the screens remember. | Selected tab, navigation paths, whether the player is expanded. `play`, `playCollection`, `shufflePlay` are the tap entry points. `PlayContext` says which list the song came from; `restoreContext` puts it back at launch. |
+| `TabHeader.swift` | 116 | The top bar of every tab. | Settings button, title, search button, extra buttons. `LibrarySearch` filters songs by text. |
 
 #### Screens
 
 | File | Lines | What it is for | Key pieces and why |
 |---|---:|---|---|
-| `HomeView.swift` | 491 | Home tab. | Hero card (resume or shuffle), shortcut tiles, recent songs, playlists. |
-| `SearchView.swift` | 169 | Search tab. | Search field, browse tiles when empty. |
-| `LibraryView.swift` | 316 | Your Library tab. | Collections and playlists with filter pills. |
-| `SongCollectionView.swift` | 405 | A playlist or collection page. | Header, big play button, download toggle; `AddSongsSheet`. |
+| `HomeView.swift` | 488 | Home tab. | Hero card (resume or shuffle), shortcut tiles, recent songs, playlists. |
+| `SearchView.swift` | 105 | Search page, opened from the header. | Back button, focused search field, results as you type. |
+| `LibraryView.swift` | 310 | Your Library tab. | Collections and playlists with filter pills. |
+| `SongCollectionView.swift` | 403 | A playlist or collection page. | Header, big play button, download toggle; `AddSongsSheet`. |
 | `SongList.swift` | 356 | Reusable song rows and the "..." actions sheet. | `SongRow`, `SongList`, `SongActionsSheet`. Reuse these instead of making new rows. |
 | `CreatePlaylistView.swift` | 88 | The "name your playlist" flow. | One view. |
-| `MiniPlayerView.swift` | 174 | The small player above the tab bar. | Shows only when a song is loaded. `PlayerGeometry` helps it grow into the big player. |
-| `NowPlayingView.swift` | 337 | The full-screen player. | Artwork, scrubber, transport, drag-down to close. |
-| `PlayerTransport.swift` | 164 | The buttons row in Now Playing. | Previous, play/pause, next, repeat. `UpNextBar`. |
-| `PlayerComponents.swift` | 181 | Pieces of the player. | `PlaybackScrubber`, `RoutePickerButton` (AirPlay), `QueueSheet`. |
+| `MiniPlayerView.swift` | 173 | The small player above the tab bar. | Shows only when a song is loaded. `PlayerGeometry` helps it grow into the big player. |
+| `NowPlayingView.swift` | 335 | The full-screen player. | Artwork, scrubber, transport, drag-down to close. |
+| `PlayerTransport.swift` | 155 | The buttons row in Now Playing. | Previous, play/pause, next, repeat. `UpNextBar`. |
+| `PlayerComponents.swift` | 180 | Pieces of the player. | `PlaybackScrubber`, `RoutePickerButton` (AirPlay), `QueueSheet`. |
 | `AdvancedControlsSheet.swift` | 143 | Speed, 15-second skips, sleep timer. | One sheet. |
 | `AmbientArtworkBackdrop.swift` | 109 | The blurred, moving artwork behind Now Playing. | One view. |
 | `ProfileView.swift` | 75 | Settings, opened from the gear on every tab. | Playback settings, music sources, and Privacy and Terms links. |
@@ -202,9 +202,9 @@ Lines are from `wc -l`. "Key pieces" are the few things worth knowing, not every
 
 | File | Lines | What it is for | Key pieces and why |
 |---|---:|---|---|
-| `Theme.swift` | 384 | The Ember look in one place. | Colours, fonts, spacing, `PressableButtonStyle`, the logo marks. Use these instead of raw values. |
+| `Theme.swift` | 383 | The Ember look in one place. | Colours, fonts, spacing, `PressableButtonStyle`, the logo marks. Use these instead of raw values. |
 | `Artwork.swift` | 391 | Cover art and generated covers. | `SongArtwork`, `GenerativeCover`, `CollectionArtwork`, `EqualizerBars`, `ArtworkPalette` (tints from artwork). |
-| `Compat.swift` | 493 | Support for iOS 15 (the iPod touch 7th generation). | One modifier per feature that uses the new API when present and an older one otherwise. Includes `Haptic` and the `.haptic(...)` helper. Can shrink when the minimum iOS rises. |
+| `Compat.swift` | 471 | Support for iOS 15 (the iPod touch 7th generation). | One modifier per feature that uses the new API when present and an older one otherwise. Includes `Haptic` and the `.haptic(...)` helper. Can shrink when the minimum iOS rises. |
 | `DeviceProfile.swift` | 139 | What the app runs on. | Detects small screens and old hardware; `LaunchFlags` for DEBUG testing. |
 
 #### Debug only
@@ -244,13 +244,13 @@ No UIKit, SwiftUI or AVFoundation here. Everything is covered by tests that run 
 
 | Area | Files | Lines |
 |---|---:|---:|
-| App (`ios/MP3Player/`) | 39 | 8,305 |
+| App (`ios/MP3Player/`) | 39 | 8,182 |
 | SonusCore (`ios/SonusCore/Sources/SonusCore/`) | 19 | 3,136 |
-| Total | 58 | 11,441 |
+| Total | 58 | 11,318 |
 
-Largest files: `Compat.swift` (493), `HomeView.swift` (491), `AudioPlayerManager.swift` (488),
-`SongCollectionView.swift` (405), `LibraryStore.swift` (397), `StreamingHTTPClient.swift` (396),
-`Artwork.swift` (391), `Theme.swift` (384), `SongList.swift` (356).
+Largest files: `HomeView.swift` (488), `AudioPlayerManager.swift` (488), `Compat.swift` (471),
+`SongCollectionView.swift` (403), `LibraryStore.swift` (397), `StreamingHTTPClient.swift` (396),
+`Artwork.swift` (391), `Theme.swift` (383), `SongList.swift` (356).
 
 ### The rule for adding code
 

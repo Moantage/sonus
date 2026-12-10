@@ -61,23 +61,6 @@ private struct HapticModifier<Trigger: Equatable>: ViewModifier {
 
 // MARK: - Symbol effects and content transitions
 
-private struct SymbolBounceModifier<Value: Equatable>: ViewModifier {
-    let value: Value
-    let down: Bool
-
-    func body(content: Content) -> some View {
-        if #available(iOS 17.0, *), !DeviceProfile.usesLegacyUI {
-            if down {
-                content.symbolEffect(.bounce.down, value: value)
-            } else {
-                content.symbolEffect(.bounce, value: value)
-            }
-        } else {
-            content
-        }
-    }
-}
-
 private struct ContentTransitionModifier: ViewModifier {
     enum Kind {
         case symbolReplace
@@ -106,11 +89,6 @@ extension View {
         when condition: @escaping (Trigger) -> Bool = { _ in true }
     ) -> some View {
         modifier(HapticModifier(haptic: haptic, trigger: trigger, condition: condition))
-    }
-
-    /// Bounces an SF Symbol each time `value` changes. iOS 17 and later; still on iOS 15.
-    func symbolBounce<Value: Equatable>(value: Value, down: Bool = false) -> some View {
-        modifier(SymbolBounceModifier(value: value, down: down))
     }
 
     /// Morphs one SF Symbol into the next (play ↔ pause). iOS 17 and later; a plain swap on iOS 15.

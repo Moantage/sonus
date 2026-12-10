@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// The three main tabs.
+/// The two main tabs.
 enum AppTab: Hashable, CaseIterable, Identifiable {
     case home
-    case search
     case library
 
     var id: Self { self }
@@ -11,7 +10,6 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .home: return "Home"
-        case .search: return "Search"
         case .library: return "Your Library"
         }
     }
@@ -19,7 +17,6 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .home: return "house"
-        case .search: return "magnifyingglass"
         case .library: return "books.vertical"
         }
     }
@@ -27,7 +24,6 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
     var selectedIcon: String {
         switch self {
         case .home: return "house.fill"
-        case .search: return "magnifyingglass"
         case .library: return "books.vertical.fill"
         }
     }
@@ -81,6 +77,7 @@ enum SongCollection: Hashable {
 /// Pushed destinations inside a tab's navigation stack.
 enum Route: Hashable {
     case profile
+    case search
     case collection(SongCollection)
 }
 
@@ -111,7 +108,7 @@ final class ShellState: ObservableObject {
     }
     /// Tabs opened at least once. The iOS 15 shell only builds these.
     @Published private(set) var visitedTabs: Set<AppTab> = [.home]
-    @Published var paths: [AppTab: [Route]] = [.home: [], .search: [], .library: []]
+    @Published var paths: [AppTab: [Route]] = [.home: [], .library: []]
 
     @Published var isPlayerExpanded = false
     @Published private(set) var playContext: PlayContext = .library
@@ -206,11 +203,7 @@ final class ShellState: ObservableObject {
         shuffledContext.isShuffled = true
         playContext = shuffledContext
         playRequestCount += 1
-        shuffleRequestCount += 1
     }
-
-    /// Bumped on every shuffle, for its own haptic and icon effects.
-    @Published private(set) var shuffleRequestCount = 0
 
     func isPlaying(_ context: PlayContext, player: AudioPlayerManager) -> Bool {
         player.isPlaying && playContext.id == context.id && player.currentSong != nil

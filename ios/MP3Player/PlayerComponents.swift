@@ -29,7 +29,6 @@ struct PlaybackScrubber: View {
                     Capsule()
                         .fill(isDragging ? Theme.accentLight : Theme.textPrimary)
                         .frame(width: max(width * progress, height))
-                        .shadow(color: Theme.accent.opacity(isDragging ? 0.6 : 0), radius: 8)
                 }
                 .frame(height: height)
                 .frame(maxHeight: .infinity)
@@ -54,7 +53,7 @@ struct PlaybackScrubber: View {
                 Spacer()
                 Text("-" + max(duration - progress * duration, 0).mmssString)
             }
-            .font(.system(.caption).weight(isDragging ? .bold : .medium).monospacedDigit())
+            .font(.system(.caption).weight(isDragging ? .bold : .regular).monospacedDigit())
             .foregroundStyle(isDragging ? Theme.textPrimary : Theme.textSubtle)
         }
         .haptic(.soft(0.6), trigger: isDragging)

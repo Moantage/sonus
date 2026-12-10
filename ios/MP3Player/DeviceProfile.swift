@@ -111,8 +111,6 @@ enum ScreenMetrics {
     static var libraryRowArtwork: CGFloat { isCompact ? 54 : 64 }
     /// Song rows.
     static var songRowArtwork: CGFloat { isCompact ? 44 : 48 }
-    /// Search's browse tiles.
-    static var browseTileHeight: CGFloat { isCompact ? 84 : 96 }
 
     // MARK: Player
 

@@ -145,9 +145,8 @@ struct NowPlayingView: View {
             .accessibilityLabel("Close Now Playing")
 
             VStack(spacing: 1) {
-                Text(shell.playContext.isShuffled ? "SHUFFLING FROM" : "PLAYING FROM")
+                Text(shell.playContext.isShuffled ? "Shuffling from" : "Playing from")
                     .font(.system(.caption2).weight(.semibold))
-                    .tracking(1.2)
                     .foregroundStyle(Theme.textSubtle)
                 Text(shell.playContext.name)
                     .font(.system(.footnote).weight(.bold))
@@ -185,10 +184,9 @@ struct NowPlayingView: View {
                 cornerRadius: Theme.Radius.hero
             )
             .matchedGeometryEffect(id: PlayerGeometry.artwork, in: namespace)
-            .shadow(color: Color(shell.artworkTint).opacity(0.45), radius: DeviceProfile.prefersLightEffects ? 24 : 40, y: 18)
             .shadow(color: .black.opacity(0.4), radius: 16, y: 10)
             .scaleEffect(player.isPlaying ? 1 : 0.88)
-            .animation(Theme.Motion.bounce, value: player.isPlaying)
+            .animation(Theme.Motion.snappy, value: player.isPlaying)
             .offset(x: artworkOffset)
             .rotationEffect(.degrees(Double(artworkOffset / max(side, 1)) * 6))
             .opacity(1 - min(abs(artworkOffset) / max(side, 1), 1) * 0.5)
@@ -236,7 +234,7 @@ struct NowPlayingView: View {
                 let goesNext = (travel < -80 || projected < -240) && upNext != nil
                 let goesBack = travel > 80 || projected > 240
                 guard goesNext || goesBack else {
-                    withAnimation(Theme.Motion.bounce) { artworkOffset = 0 }
+                    withAnimation(Theme.Motion.snappy) { artworkOffset = 0 }
                     return
                 }
                 let exit = (goesNext ? -1 : 1) * width * 1.2
@@ -262,7 +260,7 @@ struct NowPlayingView: View {
                     .lineLimit(ScreenMetrics.isCompact ? 1 : 2)
                     .minimumScaleFactor(ScreenMetrics.isCompact ? 0.85 : 1)
                 Text(player.currentSong?.displayArtist ?? "")
-                    .font(.system(.body).weight(.medium))
+                    .font(.system(.body).weight(.regular))
                     .foregroundStyle(Theme.textSubtle)
                     .lineLimit(1)
             }

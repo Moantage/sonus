@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The top of every tab: the settings button, the page title, and optional
+/// The top of every tab: the settings button, the page title, the search button and optional
 /// trailing buttons.
 struct TabHeader<Trailing: View>: View {
     let title: String
@@ -21,7 +21,7 @@ struct TabHeader<Trailing: View>: View {
                 Image(systemName: "gearshape")
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
-                    .frame(width: 34, height: 34)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())  // the gear's centre is a hole; keep the whole square tappable
             }
             .buttonStyle(.pressable)
@@ -36,6 +36,7 @@ struct TabHeader<Trailing: View>: View {
 
             Spacer(minLength: 8)
 
+            HeaderIconButton(systemImage: "magnifyingglass", label: "Search") { shell.push(.search) }
             trailing()
         }
         .frame(minHeight: 44)

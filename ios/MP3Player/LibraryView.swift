@@ -135,7 +135,7 @@ struct LibraryView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "plus")
-                    .font(.system(size: 26, weight: .light))
+                    .font(.system(size: 26, weight: .regular))
                     .foregroundStyle(Theme.accent)
                     .frame(width: ScreenMetrics.libraryRowArtwork, height: ScreenMetrics.libraryRowArtwork)
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.artwork, style: .continuous))
@@ -143,15 +143,9 @@ struct LibraryView: View {
                         RoundedRectangle(cornerRadius: Theme.Radius.artwork, style: .continuous)
                             .strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
                     }
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Create playlist")
-                        .font(.emberRowTitle)
-                        .foregroundStyle(Theme.textPrimary)
-                    Text("Group songs for a mood, a trip, a workout")
-                        .font(.emberRowSubtitle)
-                        .foregroundStyle(Theme.textSubtle)
-                        .lineLimit(1)
-                }
+                Text("Create playlist")
+                    .font(.emberRowTitle)
+                    .foregroundStyle(Theme.textPrimary)
                 Spacer(minLength: 0)
             }
             .contentShape(Rectangle())
