@@ -76,15 +76,6 @@ enum Theme {
 
     // MARK: Gradients
 
-    /// Album-art / avatar placeholder gradient (Ember handoff: 150°, amber → copper).
-    static var artworkGradient: LinearGradient {
-        LinearGradient(
-            colors: [accent, Color(hex: 0xC77D4A)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-
     /// The big play button's fill.
     static var playGradient: LinearGradient {
         LinearGradient(colors: [accentLight, accent, accentDeep], startPoint: .top, endPoint: .bottom)
@@ -95,7 +86,7 @@ enum Theme {
         backgroundBase.ignoresSafeArea()
     }
 
-    /// Top-lit warm glow used behind onboarding and login.
+    /// Top-lit warm glow used behind the playlist naming screen.
     static var glowBackground: some View {
         ZStack {
             backgroundBase
@@ -118,7 +109,7 @@ extension Font {
     static let emberPageTitle = Font.system(.title2).weight(.bold)
     /// Big hero titles (playlist header, Now Playing title). One step smaller on 4-inch screens.
     static let emberHero = Font.system(ScreenMetrics.isCompact ? .title2 : .title).weight(.bold)
-    /// The largest titles (onboarding, naming a playlist). One step smaller on
+    /// The largest titles (naming a playlist). One step smaller on
     /// 4-inch screens, where `.largeTitle` wraps to three lines.
     static let emberDisplay = Font.system(ScreenMetrics.isCompact ? .title : .largeTitle).weight(.bold)
     /// Section headings on Home.
@@ -180,31 +171,6 @@ struct WaveformMark: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
-    }
-}
-
-/// The mark on its warm graphite tile, as on the app icon. Used on Login and Onboarding.
-struct BrandLogoTile: View {
-    var size: CGFloat = 88
-
-    var body: some View {
-        WaveformMark(size: size * 0.66)
-            .frame(width: size, height: size)
-            .background(
-                RadialGradient(
-                    colors: [Color(hex: 0x241D12), Theme.backgroundBase],
-                    center: .top,
-                    startRadius: 0,
-                    endRadius: size
-                ),
-                in: RoundedRectangle(cornerRadius: size * 26 / 88, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: size * 26 / 88, style: .continuous)
-                    .stroke(Theme.hairline, lineWidth: 1)
-            )
-            .shadow(color: Theme.accent.opacity(0.22), radius: size * 0.3)
-            .accessibilityHidden(true)
     }
 }
 
@@ -392,20 +358,6 @@ struct FilterPill: View {
         }
         .buttonStyle(.pressable)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-/// Round initials avatar, used top-left on every tab and on the profile header.
-struct AvatarView: View {
-    let initials: String
-    var size: CGFloat = 32
-
-    var body: some View {
-        Text(initials.isEmpty ? "?" : initials)
-            .font(.system(size: size * 0.4, weight: .bold))
-            .foregroundStyle(Theme.accentInk)
-            .frame(width: size, height: size)
-            .background(Theme.artworkGradient, in: Circle())
     }
 }
 

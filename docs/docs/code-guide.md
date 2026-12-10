@@ -25,14 +25,14 @@ If so, reuse it. If something is no longer needed, deleting it is a good change 
   server).
 - **Streaming**: playing a song while it downloads, instead of waiting for the whole file.
 
-Line counts below were taken on 10 December 2026, after instant resume.
+Line counts below were taken on 10 December 2026, after accounts and Firebase were removed.
 
 ## The app in one minute
 
-Sonus plays music from places the user already owns. There are six big parts.
+Sonus plays music from places the user already owns. There are five big parts.
 
-1. **Screens.** Home, Search, Your Library, the mini player, the full Now Playing screen, Profile
-   and the sign-in flow. They only show things and forward taps.
+1. **Screens.** Home, Search, Your Library, the mini player, the full Now Playing screen and
+   Settings. They only show things and forward taps.
 2. **The library.** `LibraryStore` holds every song and playlist, and saves them to disk. It is the
    list that every screen reads.
 3. **Sources.** `SourceStore` remembers which sources the user added and where their passwords
@@ -42,9 +42,9 @@ Sonus plays music from places the user already owns. There are six big parts.
    song into something Apple's player can play, from a local file or from the internet.
 5. **Downloads.** `DownloadManager` saves songs to the phone so they play offline, even when the
    app is in the background.
-6. **Accounts and sync.** `AuthenticationManager` signs the user in with Firebase.
-   `LibrarySyncService` copies the song list and playlists (not the audio) to Firestore, so a
-   second device sees them.
+
+Sonus works offline and has no accounts: it opens straight into the library, and nothing leaves
+the phone except requests to the sources the user added.
 
 `ShellState` sits in the middle of the screens. It remembers which tab is open, whether the big
 player is expanded, and what list the current song was started from.
@@ -97,7 +97,7 @@ that.
 ### How a music source becomes songs
 
 ```text
-User adds a source in Profile (MusicSourcesViews.swift)
+User adds a source in Settings (MusicSourcesViews.swift)
    |
    v
 SourceStore.addManifestSource / addGitHubSource / addOpenSubsonicSource
@@ -161,36 +161,22 @@ Lines are from `wc -l`. "Key pieces" are the few things worth knowing, not every
 
 | File | Lines | What it is for | Key pieces and why |
 |---|---:|---|---|
-| `Models.swift` | 198 | The core data types. | `Song`, `Playlist`, `RepeatMode`, `LibrarySnapshot` (what gets synced) and `AppPaths` (where files live). `Song.playbackRoute` decides file vs stream. |
-| `LibraryStore.swift` | 428 | Owns the songs and playlists and saves them. | `songs`, `playlists`. `importFiles`, playlist add/remove/delete. `applySourceLibrary` merges a source's tracks. `mergeRemoteSnapshot` takes synced data. |
-| `SourceStore.swift` | 316 | Owns the list of music sources and their secrets. | `addManifestSource`, `addGitHubSource`, `addOpenSubsonicSource`, `refresh`, `refreshStaleSources`. `authorization(for:)` builds the secret to send, from the Keychain. |
+| `Models.swift` | 184 | The core data types. | `Song`, `Playlist`, `RepeatMode`, `LibrarySnapshot` (the saved library file) and `AppPaths` (where files live). `Song.playbackRoute` decides file vs stream. |
+| `LibraryStore.swift` | 397 | Owns the songs and playlists and saves them. | `songs`, `playlists`. `importFiles`, playlist add/remove/delete. `applySourceLibrary` merges a source's tracks. |
+| `SourceStore.swift` | 315 | Owns the list of music sources and their secrets. | `addManifestSource`, `addGitHubSource`, `addOpenSubsonicSource`, `refresh`, `refreshStaleSources`. `authorization(for:)` builds the secret to send, from the Keychain. |
 | `DownloadManager.swift` | 232 | Saves songs for offline play. | `download`, `cancel`, `removeDownload`, and per-song `states` with progress. |
 | `BackgroundDownloadSession.swift` | 209 | The iOS background download session under `DownloadManager`. | Downloads keep going when the app is closed. `DownloadTicket` remembers what each task was for. Checks the file's SHA-256 when the source gives one. |
 | `AppDelegate+BackgroundDownloads.swift` | 13 | Lets iOS wake the app when background downloads finish. | One callback. |
-| `LibrarySyncService.swift` | 87 | Copies the library list (not audio) to and from Firestore. | `push` and `pull` of a `LibrarySnapshot`. |
-| `FirestoreService.swift` | 161 | Reads and writes user profiles in Firestore. | `UserRepository`. |
 | `KeychainManager.swift` | 82 | Stores small secrets in the iOS Keychain. | Source tokens and passwords live here and nowhere else. |
-
-#### Accounts
-
-| File | Lines | What it is for | Key pieces and why |
-|---|---:|---|---|
-| `AuthenticationManager.swift` | 451 | Sign in, sign up, sign out and account deletion. | Email, Google, Apple and phone sign-in; current user and state. |
-| `UserModels.swift` | 89 | Account types. | `User`, `AuthenticationState`, `AuthenticationError`. |
-| `FirebaseBootstrap.swift` | 53 | Starts Firebase. | Uses the real config, or a stand-in in DEBUG builds without one. |
-| `ConsentView.swift` | 209 | The terms and privacy agreement screen. | `ConsentConfig.currentVersion`; bump it when the terms change. |
-| `LoginView.swift` | 406 | The sign-in screen. | `LoginView`, plus the email and phone sheets. |
-| `ChangePasswordSheet.swift` | 86 | Change or first-set a password. | One sheet. |
-| `OnboardingView.swift` | 120 | Three intro pages, shown once. | One view. |
 
 #### App shell and navigation
 
 | File | Lines | What it is for | Key pieces and why |
 |---|---:|---|---|
-| `MP3PlayerApp.swift` | 140 | The entry point. Creates the stores and picks the first screen. | `MP3PlayerApp` builds `LibraryStore`, `AudioPlayerManager`, `DownloadManager` and others, and chooses onboarding, login or the app. `AppDelegate` handles Firebase and sign-in callbacks. |
-| `ContentView.swift` | 290 | The signed-in shell: three tabs, mini player and full player. | `EmberTabBar`, `ToastView`. Keeps the player in sync with the library, restores the last session at launch and saves it as you listen. |
-| `ShellState.swift` | 262 | What the screens remember. | Selected tab, navigation paths, whether the player is expanded. `play`, `playCollection`, `shufflePlay` are the tap entry points. `PlayContext` says which list the song came from; `restoreContext` puts it back at launch. |
-| `TabHeader.swift` | 112 | The top bar of every tab. | Avatar, title, buttons. `LibrarySearch` filters songs by text. |
+| `MP3PlayerApp.swift` | 55 | The entry point. Creates the stores and shows `ContentView`. | `MP3PlayerApp` builds `LibraryStore`, `AudioPlayerManager` and `DownloadManager`. `AppDelegate` sets the legacy look and receives the background-download callback. |
+| `ContentView.swift` | 290 | The app shell: three tabs, mini player and full player. | `EmberTabBar`, `ToastView`. Keeps the player in sync with the library, restores the last session at launch and saves it as you listen. |
+| `ShellState.swift` | 256 | What the screens remember. | Selected tab, navigation paths, whether the player is expanded. `play`, `playCollection`, `shufflePlay` are the tap entry points. `PlayContext` says which list the song came from; `restoreContext` puts it back at launch. |
+| `TabHeader.swift` | 115 | The top bar of every tab. | Settings button, title, buttons. `LibrarySearch` filters songs by text. |
 
 #### Screens
 
@@ -208,19 +194,18 @@ Lines are from `wc -l`. "Key pieces" are the few things worth knowing, not every
 | `PlayerComponents.swift` | 181 | Pieces of the player. | `PlaybackScrubber`, `RoutePickerButton` (AirPlay), `QueueSheet`. |
 | `AdvancedControlsSheet.swift` | 143 | Speed, 15-second skips, sleep timer. | One sheet. |
 | `AmbientArtworkBackdrop.swift` | 109 | The blurred, moving artwork behind Now Playing. | One view. |
-| `ProfileView.swift` | 334 | Profile and settings. | Banner, playback settings, music sources, account. |
-| `ProfileBanners.swift` | 113 | Profile header banners. | `ProfileBanner`, `BannerPickerSheet`. |
+| `ProfileView.swift` | 75 | Settings, opened from the gear on every tab. | Playback settings, music sources, and Privacy and Terms links. |
 | `MusicSourcesViews.swift` | 187 | Add and manage music sources. | `ConnectServerSheet`, `MusicSourcesSection`. |
-| `SettingsRows.swift` | 91 | Building blocks for settings screens. | `SettingsSection`, `SettingsRow`. |
+| `SettingsRows.swift` | 71 | Building blocks for settings screens. | `SettingsSection`, `SettingsRow`. |
 
 #### Look and compatibility
 
 | File | Lines | What it is for | Key pieces and why |
 |---|---:|---|---|
-| `Theme.swift` | 432 | The Ember look in one place. | Colours, fonts, spacing, `PressableButtonStyle`, the logo marks. Use these instead of raw values. |
+| `Theme.swift` | 384 | The Ember look in one place. | Colours, fonts, spacing, `PressableButtonStyle`, the logo marks. Use these instead of raw values. |
 | `Artwork.swift` | 391 | Cover art and generated covers. | `SongArtwork`, `GenerativeCover`, `CollectionArtwork`, `EqualizerBars`, `ArtworkPalette` (tints from artwork). |
 | `Compat.swift` | 493 | Support for iOS 15 (the iPod touch 7th generation). | One modifier per feature that uses the new API when present and an older one otherwise. Includes `Haptic` and the `.haptic(...)` helper. Can shrink when the minimum iOS rises. |
-| `DeviceProfile.swift` | 141 | What the app runs on. | Detects small screens and old hardware; `LaunchFlags` for DEBUG testing. |
+| `DeviceProfile.swift` | 139 | What the app runs on. | Detects small screens and old hardware; `LaunchFlags` for DEBUG testing. |
 
 #### Debug only
 
@@ -259,13 +244,13 @@ No UIKit, SwiftUI or AVFoundation here. Everything is covered by tests that run 
 
 | Area | Files | Lines |
 |---|---:|---:|
-| App (`ios/MP3Player/`) | 49 | 10,543 |
+| App (`ios/MP3Player/`) | 39 | 8,305 |
 | SonusCore (`ios/SonusCore/Sources/SonusCore/`) | 19 | 3,136 |
-| Total | 68 | 13,679 |
+| Total | 58 | 11,441 |
 
-Largest files: `HomeView.swift` (491), `AudioPlayerManager.swift` (488), `Compat.swift` (493),
-`AuthenticationManager.swift` (451), `Theme.swift` (432), `LibraryStore.swift` (428),
-`LoginView.swift` (406), `SongCollectionView.swift` (405), `StreamingHTTPClient.swift` (396).
+Largest files: `Compat.swift` (493), `HomeView.swift` (491), `AudioPlayerManager.swift` (488),
+`SongCollectionView.swift` (405), `LibraryStore.swift` (397), `StreamingHTTPClient.swift` (396),
+`Artwork.swift` (391), `Theme.swift` (384), `SongList.swift` (356).
 
 ### The rule for adding code
 

@@ -136,6 +136,4 @@ enum ScreenMetrics {
 
     /// Height of the full-width pill buttons.
     static var pillHeight: CGFloat { isCompact ? 46 : 52 }
-    /// The logo tile on Login and Onboarding.
-    static var brandTile: CGFloat { isCompact ? 60 : 76 }
 }

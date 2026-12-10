@@ -12,11 +12,7 @@ struct Song: Identifiable, Codable, Hashable {
     var duration: TimeInterval
     var importedAt: Date
 
-    // MARK: Cloud / offline
-    // Path of the audio file in cloud storage, if it has been uploaded.
-    // NOTE: hosting the audio bytes requires Firebase Storage (Blaze plan) or
-    // your own file host. Populated by the upload step; nil until then.
-    var remoteStoragePath: String? = nil
+    // MARK: Remote / offline
     // A direct, downloadable URL for the audio file, if known. Songs from a source stream from
     // here until they're downloaded.
     var remoteURL: URL? = nil
@@ -71,7 +67,7 @@ struct Song: Identifiable, Codable, Hashable {
 
     /// A song that came from the cloud but whose audio isn't on this device yet.
     var isCloudOnly: Bool {
-        !isDownloadedLocally && (remoteURL != nil || remoteStoragePath != nil)
+        !isDownloadedLocally && (remoteURL != nil)
     }
 }
 
@@ -184,15 +180,5 @@ extension TimeInterval {
         let minutes = totalSeconds / 60
         let seconds = totalSeconds % 60
         return "\(minutes):" + String(format: "%02d", seconds)
-    }
-}
-
-extension Song {
-    /// This song as it may leave the device (cloud library sync): no `user:password@` in its URLs.
-    var withoutURLCredentials: Song {
-        var copy = self
-        copy.remoteURL = remoteURL?.removingCredentials
-        copy.remoteArtworkURL = remoteArtworkURL?.removingCredentials
-        return copy
     }
 }

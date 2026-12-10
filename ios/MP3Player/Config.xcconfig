@@ -1,10 +1,1 @@
-// Sonus build configuration — tracked and safe to publish.
-//
-// The value below is a placeholder, so a fresh clone builds. Real identifiers live in
-// Secrets.xcconfig, which is gitignored:
-//   cp Secrets.example.xcconfig Secrets.xcconfig   # then fill in your own values
-// Anything set in Secrets.xcconfig overrides the defaults here.
-
-GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.replace-me
-
-#include? "Secrets.xcconfig"
+// Sonus build configuration. Nothing to set today; settings added here apply to every build.

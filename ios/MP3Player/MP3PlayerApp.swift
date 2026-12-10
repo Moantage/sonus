@@ -1,50 +1,15 @@
 import SwiftUI
-import FirebaseAuth
-import FirebaseCore
-import GoogleSignIn
 
-/// Handles Firebase configuration plus the callbacks that phone
-/// authentication (silent APNs push / reCAPTCHA redirect) and Google
-/// Sign-In require.
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        FirebaseBootstrap.configure()
         LegacyAppearance.apply()
         #if DEBUG
         print("[Sonus] Device: \(DeviceProfile.summary)")
         #endif
         return true
-    }
-
-    func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey: Any] = [:]
-    ) -> Bool {
-        if Auth.auth().canHandle(url) { return true }
-        return GIDSignIn.sharedInstance.handle(url)
-    }
-
-    func application(
-        _ application: UIApplication,
-        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
-    ) {
-        Auth.auth().setAPNSToken(deviceToken, type: .unknown)
-    }
-
-    func application(
-        _ application: UIApplication,
-        didReceiveRemoteNotification userInfo: [AnyHashable: Any],
-        fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
-    ) {
-        if Auth.auth().canHandleNotification(userInfo) {
-            completionHandler(.noData)
-            return
-        }
-        completionHandler(.noData)
     }
 }
 
@@ -54,68 +19,18 @@ struct MP3PlayerApp: App {
 
     @StateObject private var libraryStore = LibraryStore()
     @StateObject private var audioPlayerManager = AudioPlayerManager()
-    @StateObject private var authManager = AuthenticationManager.shared
-    @StateObject private var librarySync = LibrarySyncService()
     @StateObject private var downloadManager = DownloadManager()
-
-    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-
-    #if DEBUG
-    /// UI review only: launching with `-SonusUIReview` opens the signed-in shell without a
-    /// Firebase sign-in, so screens can be checked in the Simulator with local test songs.
-    /// Compiled out of release builds.
-    private let isUIReview = ProcessInfo.processInfo.arguments.contains("-SonusUIReview")
-    #else
-    private let isUIReview = false
-    #endif
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if isUIReview {
-                    ContentView()
-                        .environmentObject(libraryStore)
-                        .environmentObject(audioPlayerManager)
-                } else if !hasCompletedOnboarding {
-                    OnboardingView()
-                } else {
-                    switch authManager.authState {
-                    case .unauthenticated, .error:
-                        LoginView()
-
-                    case .authenticating:
-                        ZStack {
-                            Theme.background
-                            ProgressView().tint(Theme.accent)
-                        }
-
-                    case .authenticated:
-                        if authManager.needsConsent {
-                            ConsentView()
-                        } else {
-                            ContentView()
-                                .environmentObject(libraryStore)
-                                .environmentObject(audioPlayerManager)
-                                .task {
-                                    // Every signed-in user's library syncs across their devices.
-                                    if let remote = await librarySync.pull() {
-                                        libraryStore.mergeRemoteSnapshot(remote)
-                                    }
-                                }
-                        }
-                    }
-                }
-            }
-            .environmentObject(authManager)
-            .environmentObject(librarySync)
-            .environmentObject(downloadManager)
-            .tint(Theme.accent)            // amber accent for system controls
-            .accentColor(Theme.accent)     // iOS 15 navigation bars and alerts follow this one
-            .preferredColorScheme(.dark)   // Ember is dark only
-            .simulatedIPodScreen()
-            .onOpenURL { url in
-                _ = GIDSignIn.sharedInstance.handle(url)
-            }
+            ContentView()
+                .environmentObject(libraryStore)
+                .environmentObject(audioPlayerManager)
+                .environmentObject(downloadManager)
+                .tint(Theme.accent)            // amber accent for system controls
+                .accentColor(Theme.accent)     // iOS 15 navigation bars and alerts follow this one
+                .preferredColorScheme(.dark)   // Ember is dark only
+                .simulatedIPodScreen()
         }
     }
 }

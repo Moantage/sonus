@@ -2,6 +2,22 @@
 
 Every change merged into `main`, newest first. Each entry has a date, a title and a description.
 
+## 2026-12-10 — Sonus works without an account
+
+- Sonus now opens straight into your library, with or without internet. There is no sign-in,
+  onboarding or consent screen, and no account to create.
+- Firebase, Firestore, Google Sign-In and Sign in with Apple are gone from the app, which is much
+  smaller: no Firestore, gRPC, abseil or OpenSSL frameworks (the debug build went from 33 MB to 6.6 MB).
+- The Profile screen is now **Settings**: playback, music sources, and links to the privacy policy
+  and terms. The avatar at the top left of every tab is a settings button. "Sync across devices"
+  and "Delete account" are removed, since nothing is stored online.
+- Your library, sources and downloads stay as they are for people who were signed in.
+- The privacy manifest declares no collected data. The privacy policy and terms (version 2.0) say
+  Sonus collects nothing and has no accounts. The `firebase/` folder stays in the repo but the app
+  no longer uses it.
+- Size: 34 lines of app code added, 2,272 removed (net -2,238); the app went from 10,543 to 8,305
+  lines in 39 files. Docs: privacy, terms, README, contributing and the code guide updated.
+
 ## 2026-12-10 — Sonus reopens where you left off
 
 - Opening the app now shows the last song in the mini player, paused at the second you stopped,
