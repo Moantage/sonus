@@ -2,7 +2,7 @@
 
 Every change merged into `main`, newest first. Each entry has a date, a title and a description.
 
-## 2026-12-10 — The gold Sonus icon everywhere
+## 2026-12-10 — The gold Sonus icon everywhere; build 8
 
 - Songs without cover art now show the gold Sonus icon on the lock screen and in the Now Playing
   card in Notification Centre and Control Centre. They showed the old blue waveform image.
