@@ -2,7 +2,7 @@
 
 Every change merged into `main`, newest first. Each entry has a date, a title and a description.
 
-## 2026-12-10 — Two tabs and a cleaner look
+## 2026-12-10 — Two tabs and a cleaner look; build 7
 
 - The bottom bar is now **Home** and **Your Library**. Search opens from a magnifying-glass button
   at the top of both, with the keyboard already up. The old Search tab's browse tiles repeated what
