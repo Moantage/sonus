@@ -10,11 +10,7 @@ struct HomeView: View {
 
     private var recentSongs: [Song] { SongCollection.recentlyAdded.songs(in: libraryStore) }
 
-    private var jumpBackSong: Song? {
-        if let current = player.currentSong { return current }
-        guard let lastID = player.lastPlayedSongID else { return nil }
-        return libraryStore.songs.first { $0.id == lastID }
-    }
+    private var jumpBackSong: Song? { player.currentSong }
 
     /// The song the hero card features: what's playing, what played last, or the newest song.
     private var heroSong: Song? { jumpBackSong ?? recentSongs.first }

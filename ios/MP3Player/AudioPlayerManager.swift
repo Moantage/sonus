@@ -9,9 +9,6 @@ import UIKit
 /// next song so streams start without a gap.
 @MainActor
 final class AudioPlayerManager: NSObject, ObservableObject {
-    private enum KeychainKeys {
-        static let lastPlayedSongID = "lastPlayedSongID"
-    }
     private enum DefaultsKeys {
         static let highQualityAudio = "premium.highQualityAudio"
     }
@@ -21,7 +18,6 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     @Published private(set) var isPlaying = false
     @Published private(set) var currentTime: TimeInterval = 0
     @Published private(set) var duration: TimeInterval = 0
-    @Published private(set) var lastPlayedSongID: Song.ID?
     @Published private(set) var artworkImage: UIImage?
     @Published var repeatMode: RepeatMode = .off {
         didSet {
@@ -64,9 +60,8 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     private var resumeAfterInterruption = false
 
     override init() {
-        if let rawID = KeychainManager.shared.retrieve(for: KeychainKeys.lastPlayedSongID) {
-            lastPlayedSongID = UUID(uuidString: rawID)
-        }
+        // The song ID once lived here; the playback session file replaced it.
+        _ = KeychainManager.shared.delete(for: "lastPlayedSongID")
         highQualityAudioEnabled = UserDefaults.standard.bool(forKey: DefaultsKeys.highQualityAudio)
 
         super.init()
@@ -116,6 +111,14 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         startPlayback()
     }
 
+    /// Reopens paused on `song` at `position`, with its queue behind it. Loading it now makes Play instant.
+    func restore(queue: [Song], song: Song, at position: TimeInterval, repeatMode: RepeatMode) {
+        activeQueue = queue
+        self.repeatMode = repeatMode
+        load(song: song, shouldAutoPlay: false)
+        seek(to: position)
+    }
+
     func stopPlayback() {
         wantsPlayback = false
         engine.stop()
@@ -155,9 +158,6 @@ final class AudioPlayerManager: NSObject, ObservableObject {
             }
         }
 
-        if let lastPlayedSongID, byID[lastPlayedSongID] == nil {
-            persistLastPlayedSongID(nil)
-        }
         refreshUpcomingItem()
     }
 
@@ -313,7 +313,6 @@ private extension AudioPlayerManager {
         bufferedTime = 0
         artworkImage = ArtworkCache.image(for: song.id)
         artwork = NowPlayingCenter.artwork(from: artworkImage)
-        persistLastPlayedSongID(song.id)
 
         if let queueIndex = activeQueue.firstIndex(where: { $0.id == song.id }) {
             currentIndex = queueIndex
@@ -485,16 +484,5 @@ private extension AudioPlayerManager {
             defaultRate: Double(playbackSpeed),
             artwork: artwork
         ))
-    }
-
-    func persistLastPlayedSongID(_ songID: Song.ID?) {
-        guard lastPlayedSongID != songID || songID == nil else { return }
-        lastPlayedSongID = songID
-
-        if let songID {
-            _ = KeychainManager.shared.store(songID.uuidString, for: KeychainKeys.lastPlayedSongID)
-        } else {
-            _ = KeychainManager.shared.delete(for: KeychainKeys.lastPlayedSongID)
-        }
     }
 }

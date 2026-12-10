@@ -177,6 +177,11 @@ final class ShellState: ObservableObject {
         playRequestCount += 1
     }
 
+    /// Puts back the "playing from" label saved with a session, without counting as a tap-to-play.
+    func restoreContext(_ context: PlayContext) {
+        playContext = context
+    }
+
     /// Plays a whole collection from the top, or toggles it if it's already the one playing.
     func playCollection(_ songs: [Song], context: PlayContext, player: AudioPlayerManager) {
         if isPlaying(context, player: player) || isPaused(context, player: player) {

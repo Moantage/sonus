@@ -2,6 +2,20 @@
 
 Every change merged into `main`, newest first. Each entry has a date, a title and a description.
 
+## 2026-12-10 — Sonus reopens where you left off
+
+- Opening the app now shows the last song in the mini player, paused at the second you stopped,
+  with the same queue and "Playing from" label. It is loaded in the background, so Play starts
+  at once. Sonus never starts playing by itself.
+- The session is saved when the song changes, on pause and play, every 5 seconds, and when the app
+  goes to the background. Songs deleted since then are skipped.
+- The old "last played song" entry in the Keychain is removed; a small `playback-session.json`
+  file replaces it.
+- New **Code guide** page in the docs: a plain-English map of every file, how a tap becomes sound,
+  and the line count. Every pull request updates it.
+- Size: +91 lines of app and SonusCore code (+57 lines of tests); `AudioPlayerManager.swift` went
+  from 500 to 488 lines.
+
 ## 2026-11-23 — Stream from OpenSubsonic servers (Navidrome, Gonic, Ampache)
 
 - New **Music server** option under **Your Library → +**: enter a server address, username and
