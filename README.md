@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/static/img/logo.svg" width="72" alt="Sonus waveform mark">
+  <img src="docs/static/img/logo.png" width="72" alt="Sonus app icon">
 </p>
 
 <h1 align="center">Sonus</h1>

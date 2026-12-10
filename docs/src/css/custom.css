@@ -36,3 +36,8 @@
 [data-theme='dark'] .footer--dark {
   --ifm-footer-background-color: #0f0d0b;
 }
+
+/* The navbar logo is the app icon: round its corners like iOS does. */
+.navbar__logo img {
+  border-radius: 22%;
+}
