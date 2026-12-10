@@ -22,9 +22,9 @@ struct HomeView: View {
                     TabHeader(title: greeting)
                     if !libraryStore.songs.isEmpty {
                         Text(librarySummary)
-                            .font(.system(.subheadline).weight(.medium))
+                            .font(.system(.subheadline).weight(.regular))
                             .foregroundStyle(Theme.textSubtle)
-                            .padding(.leading, 46)
+                            .padding(.leading, 56)  // 44 pt settings button + 12 pt header spacing
                     }
                 }
 
@@ -284,7 +284,7 @@ private struct NewPlaylistCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: "plus")
-                    .font(.system(size: 40, weight: .light))
+                    .font(.system(size: 40, weight: .regular))
                     .foregroundStyle(Theme.textSubtle)
                     .frame(width: ScreenMetrics.carouselCard, height: ScreenMetrics.carouselCard)
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.artwork, style: .continuous))
@@ -336,7 +336,7 @@ private struct HomeHeroCard: View {
                     SongArtwork(id: song.id, image: image, size: ScreenMetrics.heroArtwork, cornerRadius: 12)
                         .shadow(color: .black.opacity(0.45), radius: 16, y: 10)
                         .scaleEffect(isCurrent && !player.isPlaying ? 0.94 : 1)
-                        .animation(Theme.Motion.bounce, value: player.isPlaying)
+                        .animation(Theme.Motion.snappy, value: player.isPlaying)
                 }
                 .buttonStyle(PressableButtonStyle(scale: 0.95))
                 .accessibilityLabel(isCurrent ? "Open Now Playing" : "Play \(song.title)")
@@ -344,9 +344,8 @@ private struct HomeHeroCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         if isCurrent { EqualizerBars(isAnimating: player.isPlaying, height: 10) }
-                        Text(eyebrow.uppercased())
+                        Text(eyebrow)
                             .font(.system(.caption2).weight(.bold))
-                            .tracking(1.2)
                             .foregroundStyle(Theme.accentLight)
                             .opacityContentTransition()
                     }
@@ -356,7 +355,7 @@ private struct HomeHeroCard: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
                     Text(song.displayArtist)
-                        .font(.system(.subheadline).weight(.medium))
+                        .font(.system(.subheadline).weight(.regular))
                         .foregroundStyle(Theme.textSubtle)
                         .lineLimit(1)
                 }
@@ -372,7 +371,6 @@ private struct HomeHeroCard: View {
                         .foregroundStyle(Theme.accentInk)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .background(Theme.playGradient, in: Capsule())
-                        .shadow(color: Theme.accent.opacity(0.3), radius: 10, y: 4)
                 }
                 .buttonStyle(PressableButtonStyle(scale: 0.96))
 
@@ -380,7 +378,6 @@ private struct HomeHeroCard: View {
                     shell.shufflePlay(libraryStore.songs, context: .library, player: player)
                 } label: {
                     Label("Shuffle all", systemImage: "shuffle")
-                        .symbolBounce(value: shell.shuffleRequestCount)
                         .font(.emberButton)
                         .foregroundStyle(Theme.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: 48)

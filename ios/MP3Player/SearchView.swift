@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Search: a big field over your library, with browse tiles when it's empty.
+/// Search: a page pushed from the header, with the field focused and results as you type.
 struct SearchView: View {
     @EnvironmentObject private var libraryStore: LibraryStore
-    @EnvironmentObject private var shell: ShellState
+    @Environment(\.dismiss) private var dismiss
 
     @State private var query = ""
     @FocusState private var isFieldFocused: Bool
@@ -20,12 +20,12 @@ struct SearchView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 18) {
-                TabHeader(title: "Search")
-                searchField
+                HStack(spacing: 4) {
+                    HeaderIconButton(systemImage: "chevron.left", label: "Back") { dismiss() }
+                    searchField
+                }
 
-                if trimmedQuery.isEmpty {
-                    browse
-                } else {
+                if !trimmedQuery.isEmpty {
                     results
                 }
             }
@@ -36,6 +36,7 @@ struct SearchView: View {
         .dismissesKeyboardOnScroll()
         .background(Theme.backgroundBase)
         .hidesNavigationBar()
+        .onAppear { isFieldFocused = true }
     }
 
     private var searchField: some View {
@@ -48,9 +49,9 @@ struct SearchView: View {
             TextField(
                 "Search your library",
                 text: $query,
-                prompt: Text("What do you want to listen to?").foregroundColor(Theme.accentInk.opacity(0.55))
+                prompt: Text("Songs, artists or playlists").foregroundColor(Theme.accentInk.opacity(0.55))
             )
-            .font(.system(.body).weight(.medium))
+            .font(.system(.body).weight(.regular))
             .foregroundStyle(Theme.accentInk)
             .tint(Theme.accentInk)
             .textInputAutocapitalization(.never)
@@ -74,21 +75,6 @@ struct SearchView: View {
         .padding(.horizontal, 14)
         .frame(minHeight: 48)
         .background(Theme.textPrimary, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-    }
-
-    // MARK: Browse
-
-    private var browse: some View {
-        let collections: [SongCollection] = [.allSongs, .recentlyAdded, .downloaded]
-            + libraryStore.playlists.map { .playlist($0.id) }
-        return VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Browse your library")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                ForEach(collections, id: \.self) { collection in
-                    BrowseTile(collection: collection)
-                }
-            }
-        }
     }
 
     // MARK: Results
@@ -115,55 +101,5 @@ struct SearchView: View {
                 SongList(songs: songResults, context: .search)
             }
         }
-    }
-}
-
-/// A colourful browse tile with tilted artwork in the corner.
-private struct BrowseTile: View {
-    let collection: SongCollection
-
-    @EnvironmentObject private var libraryStore: LibraryStore
-    @EnvironmentObject private var shell: ShellState
-
-    var body: some View {
-        Button {
-            shell.push(.collection(collection))
-        } label: {
-            ZStack(alignment: .topLeading) {
-                tileColor
-                Text(collection.title(in: libraryStore))
-                    .font(.system(ScreenMetrics.isCompact ? .subheadline : .headline).weight(.bold))
-                    .foregroundStyle(Theme.textPrimary)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-                    .padding(ScreenMetrics.isCompact ? 10 : 12)
-                    .padding(.trailing, ScreenMetrics.isCompact ? 26 : 36)
-            }
-            .frame(height: ScreenMetrics.browseTileHeight)
-            .overlay(alignment: .bottomTrailing) {
-                CollectionArtwork(
-                    collection: collection,
-                    songs: collection.songs(in: libraryStore),
-                    size: ScreenMetrics.isCompact ? 50 : 58
-                )
-                    .rotationEffect(.degrees(24))
-                    .shadow(color: .black.opacity(0.3), radius: 6, y: 3)
-                    .offset(x: 14, y: 4)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-        }
-        .buttonStyle(PressableButtonStyle(scale: 0.96))
-        .accessibilityLabel(collection.title(in: libraryStore))
-    }
-
-    private var tileColor: Color {
-        let seed: UUID
-        switch collection {
-        case .playlist(let id): seed = id
-        case .allSongs: seed = UUID(uuidString: "00000000-0000-0000-0000-000000000000") ?? UUID()
-        case .recentlyAdded: seed = UUID(uuidString: "00000000-0000-0000-0000-000000000003") ?? UUID()
-        case .downloaded: seed = UUID(uuidString: "00000000-0000-0000-0000-000000000005") ?? UUID()
-        }
-        return ArtworkPalette.backdrop(from: ArtworkPalette.baseColor(for: seed), brightness: 0.36...0.5)
     }
 }

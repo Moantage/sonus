@@ -2,6 +2,18 @@
 
 Every change merged into `main`, newest first. Each entry has a date, a title and a description.
 
+## 2026-12-10 — Two tabs and a cleaner look
+
+- The bottom bar is now **Home** and **Your Library**. Search opens from a magnifying-glass button
+  at the top of both, with the keyboard already up. The old Search tab's browse tiles repeated what
+  Home and Library show, so they're gone.
+- The settings, search and add buttons at the top are now 44 × 44 pt, Apple's minimum tap size.
+- A pass against the VectorLab UX rules removed AI-generated-looking details: amber glows behind
+  play buttons, bouncy springs on buttons and icons, ALL-CAPS spaced labels ("PLAYING FROM",
+  "UP NEXT", now sentence case), a 9 pt label, extra font weights (now regular, semibold and bold
+  only), Spotify's own search placeholder, and filler copy under "Create playlist".
+- Size: 42 lines of app code added, 165 removed (net -123); the app went from 8,305 to 8,182 lines.
+
 ## 2026-12-10 — Sonus works without an account
 
 - Sonus now opens straight into your library, with or without internet. There is no sign-in,

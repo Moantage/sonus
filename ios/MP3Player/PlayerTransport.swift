@@ -8,9 +8,6 @@ struct PlayerTransport: View {
 
     @EnvironmentObject private var player: AudioPlayerManager
 
-    @State private var previousTapCount = 0
-    @State private var nextTapCount = 0
-
     var body: some View {
         // 44 + 60 + 76 + 60 + 44 pt needs 284 pt; a 4-inch screen has about 280, so the compact
         // metrics shrink the middle three.
@@ -18,13 +15,11 @@ struct PlayerTransport: View {
             controlsButton
             Spacer(minLength: 0)
             Button {
-                previousTapCount += 1
                 player.playPrevious()
             } label: {
                 Image(systemName: "backward.fill")
                     .font(.system(size: ScreenMetrics.skipIcon))
                     .foregroundStyle(Theme.textPrimary)
-                    .symbolBounce(value: previousTapCount, down: true)
                     .frame(width: ScreenMetrics.skipButton, height: ScreenMetrics.skipButton)
                     .contentShape(Rectangle())
             }
@@ -41,7 +36,6 @@ struct PlayerTransport: View {
                     .frame(width: ScreenMetrics.playButton, height: ScreenMetrics.playButton)
                     .background(Theme.playGradient, in: Circle())
                     .overlay(Circle().strokeBorder(.white.opacity(0.25), lineWidth: 1))
-                    .shadow(color: Theme.accent.opacity(player.isPlaying ? 0.5 : 0.25), radius: player.isPlaying ? 22 : 12, y: 6)
                     .animation(Theme.Motion.snappy, value: player.isPlaying)
             }
             .buttonStyle(PressableButtonStyle(scale: 0.9))
@@ -49,13 +43,11 @@ struct PlayerTransport: View {
             .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
             Spacer(minLength: 0)
             Button {
-                nextTapCount += 1
                 player.playNext()
             } label: {
                 Image(systemName: "forward.fill")
                     .font(.system(size: ScreenMetrics.skipIcon))
                     .foregroundStyle(!hasNext ? Theme.textMuted : Theme.textPrimary)
-                    .symbolBounce(value: nextTapCount, down: true)
                     .frame(width: ScreenMetrics.skipButton, height: ScreenMetrics.skipButton)
                     .contentShape(Rectangle())
             }
@@ -125,9 +117,8 @@ struct UpNextBar: View {
                 if let upNext {
                     SongArtwork(id: upNext.id, size: 28, cornerRadius: 5)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("UP NEXT")
-                            .font(.system(size: 9, weight: .bold))
-                            .tracking(1)
+                        Text("Up next")
+                            .font(.caption2)
                             .foregroundStyle(Theme.textSubtle)
                         Text(upNext.title)
                             .font(.system(.footnote).weight(.semibold))

@@ -173,7 +173,6 @@ struct SongCollectionView: View {
                     Image(systemName: "shuffle")
                         .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
-                        .symbolBounce(value: shell.shuffleRequestCount)
                         .frame(width: 48, height: 48)
                         .contentShape(Rectangle())
                 }
@@ -193,7 +192,6 @@ struct SongCollectionView: View {
                         .symbolReplaceTransition()
                         .frame(width: 58, height: 58)
                         .background(Theme.playGradient, in: Circle())
-                        .shadow(color: Theme.accent.opacity(0.4), radius: 14, y: 5)
                 }
                 .buttonStyle(PressableButtonStyle(scale: 0.9))
                 .accessibilityLabel(isPlaying ? "Pause \(title)" : "Play \(title)")

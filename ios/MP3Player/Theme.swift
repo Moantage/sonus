@@ -71,7 +71,6 @@ enum Theme {
         /// Surfaces that travel: the player expanding, cards sliding.
         static let glide = Animation.spring(response: 0.48, dampingFraction: 0.86)
         /// Elastic returns after a drag.
-        static let bounce = Animation.spring(response: 0.38, dampingFraction: 0.68)
     }
 
     // MARK: Gradients
@@ -115,7 +114,7 @@ extension Font {
     /// Section headings on Home.
     static let emberSection = Font.system(.title3).weight(.bold)
     /// Row titles.
-    static let emberRowTitle = Font.system(.body).weight(.medium)
+    static let emberRowTitle = Font.system(.body).weight(.regular)
     /// Row subtitles and captions.
     static let emberRowSubtitle = Font.system(.subheadline)
     /// Labels on pill buttons.
@@ -205,7 +204,7 @@ struct PressableButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? scale : 1)
             .opacity(configuration.isPressed ? 0.82 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
@@ -243,7 +242,7 @@ struct PillButtonStyle: ButtonStyle {
             }
             .opacity(isEnabled ? 1 : 0.45)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 
     private var foreground: Color {
@@ -350,7 +349,7 @@ struct FilterPill: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(.subheadline).weight(.medium))
+                .font(.system(.subheadline).weight(.regular))
                 .foregroundStyle(isSelected ? Theme.accentInk : Theme.textPrimary)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 34)

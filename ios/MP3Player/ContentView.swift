@@ -143,7 +143,6 @@ struct ContentView: View {
     private func root(for tab: AppTab) -> some View {
         switch tab {
         case .home: HomeView()
-        case .search: SearchView()
         case .library: LibraryView()
         }
     }
@@ -153,6 +152,8 @@ struct ContentView: View {
         switch route {
         case .profile:
             ProfileView()
+        case .search:
+            SearchView()
         case .collection(let collection):
             SongCollectionView(collection: collection)
         }
@@ -222,15 +223,11 @@ struct EmberTabBar: View {
     @Binding var selection: AppTab
     let onReselect: (AppTab) -> Void
 
-    /// Bumped per tab on every tap, so only the tapped icon bounces.
-    @State private var bounces: [AppTab: Int] = [:]
-
     var body: some View {
         HStack(spacing: 0) {
             ForEach(AppTab.allCases) { tab in
                 let isSelected = selection == tab
                 Button {
-                    bounces[tab, default: 0] += 1
                     if isSelected {
                         onReselect(tab)
                     } else {
@@ -240,10 +237,9 @@ struct EmberTabBar: View {
                     VStack(spacing: ScreenMetrics.isCompact ? 2 : 4) {
                         Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
                             .font(.system(size: ScreenMetrics.tabIconSize, weight: isSelected ? .semibold : .regular))
-                            .symbolBounce(value: bounces[tab, default: 0], down: true)
                             .frame(height: ScreenMetrics.tabIconSize + 4)
                         Text(tab.title)
-                            .font(.system(size: ScreenMetrics.isCompact ? 10 : 11, weight: .medium))
+                            .font(.system(size: ScreenMetrics.isCompact ? 10 : 11, weight: .regular))
                     }
                     .foregroundStyle(isSelected ? Theme.accent : Theme.textSubtle)
                     .animation(Theme.Motion.snappy, value: isSelected)

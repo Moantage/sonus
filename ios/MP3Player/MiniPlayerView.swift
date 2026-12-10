@@ -121,7 +121,6 @@ struct MiniPlayerView: View {
             Image(systemName: "forward.fill")
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
-                .symbolBounce(value: skipCount, down: true)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -162,7 +161,7 @@ struct MiniPlayerView: View {
                 } else if vertical < -30, abs(vertical) > abs(horizontal) {
                     expand()
                 }
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { dragOffset = 0 }
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { dragOffset = 0 }
             }
     }
 
