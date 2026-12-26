@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }} · Sonus</title>
+<meta name="description" content="{{ page.description }}">
+<link rel="icon" href="{{ '/img/favicon.png' | relative_url }}">
+<style>
+body{margin:0;background:#14110e;color:#f3eee6;font:17px/1.6 system-ui,-apple-system,sans-serif}
+header,main,footer{max-width:680px;margin:0 auto;padding:20px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:36px;border-radius:8px}
+header a{color:inherit;font-weight:700;text-decoration:none}
+a{color:#e8b15e}h1,h2,h3{line-height:1.25}h2{margin-top:2em}
+code{font-size:.9em;overflow-wrap:anywhere}
+footer{border-top:1px solid #332c24;font-size:15px}
+footer a{margin-right:18px}
+</style>
+</head>
+<body>
+<header><img src="{{ '/img/logo.png' | relative_url }}" alt=""><a href="{{ '/' | relative_url }}">Sonus</a></header>
+<main>{{ content }}</main>
+<footer><a href="{{ '/help' | relative_url }}">Help</a><a href="{{ '/privacy' | relative_url }}">Privacy</a><a href="{{ '/terms' | relative_url }}">Terms</a></footer>
+</body>
+</html>
